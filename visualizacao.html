@@ -317,6 +317,52 @@
     min-height:26px;
     font-family:inherit;
   }
+  .note-checklist{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .note-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:10.5px;
+    color:var(--text);
+  }
+  .note-item .note-text{ flex:1; }
+  .note-item.done .note-text{
+    text-decoration:line-through;
+    color:var(--muted);
+  }
+  .note-item input[type="checkbox"]{
+    accent-color:var(--orange);
+    width:13px;
+    height:13px;
+    cursor:pointer;
+    flex-shrink:0;
+    margin:0;
+  }
+  .note-delete{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1;
+    padding:0 2px;
+    flex-shrink:0;
+  }
+  .note-delete:hover{ color:var(--orange); }
+  .note-input{
+    width:100%;
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:5px 7px;
+    border-radius:7px;
+    font-size:10.5px;
+    font-family:inherit;
+  }
   .deadline-input{
     background:var(--panel-soft);
     border:1px solid var(--border);
@@ -607,7 +653,7 @@ async function fetchRemoteData(){
     const json = await res.json();
     const record = json.record;
     if(Array.isArray(record) && record.length){
-      return record.map(d => ({...d, group: normalizeGroup(d.group)}));
+      return record.map(d => ({...d, group: normalizeGroup(d.group), note: normalizeNote(d.note)}));
     }
   }catch(e){
     console.warn("Não foi possível buscar dados remotos, usando cópia local.", e);
@@ -629,7 +675,7 @@ function loadLocalFallback(){
     if(saved){
       const parsed = JSON.parse(saved);
       if(Array.isArray(parsed) && parsed.length){
-        const normalized = parsed.map(d => ({...d, group: normalizeGroup(d.group)}));
+        const normalized = parsed.map(d => ({...d, group: normalizeGroup(d.group), note: normalizeNote(d.note)}));
         const matchesAny = normalized.some(d => CITY_GROUPS.includes(d.group));
         if(matchesAny) return normalized;
       }
@@ -637,7 +683,7 @@ function loadLocalFallback(){
   }catch(e){
     console.warn("Não foi possível ler localStorage, usando dados padrão.", e);
   }
-  return defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || ""}));
+  return defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || "", note: normalizeNote(d.note)}));
 }
 
 let data = loadLocalFallback();
@@ -686,6 +732,30 @@ function renderDesc(desc){
     return `<ul class="desc-list">${items.map(d=>`<li>${d}</li>`).join('')}</ul>`;
   }
   return `<div class="card-desc">${desc}</div>`;
+}
+
+function normalizeNote(note){
+  if(Array.isArray(note)){
+    return note.map(n => typeof n === 'string' ? {text:n, done:false} : {text:n.text||"", done:!!n.done});
+  }
+  if(typeof note === 'string' && note.trim()){
+    return [{text:note.trim(), done:false}];
+  }
+  return [];
+}
+
+function renderNoteChecklist(item, readOnly){
+  const notes = Array.isArray(item.note) ? item.note : [];
+  const list = notes.map((n, idx) => `
+    <label class="note-item ${n.done ? 'done' : ''}">
+      <input type="checkbox" class="note-check" data-id="${item.id}" data-idx="${idx}" ${n.done ? 'checked' : ''} ${readOnly ? 'disabled' : ''}>
+      <span class="note-text">${n.text}</span>
+      ${readOnly ? '' : `<button class="note-delete" data-id="${item.id}" data-idx="${idx}" title="Remover">×</button>`}
+    </label>
+  `).join('');
+  const input = readOnly ? '' : `<input type="text" class="note-input" data-id="${item.id}" placeholder="Adicionar observação e apertar Enter...">`;
+  if(!list && !input) return '';
+  return `<div class="note-checklist">${list}${input}</div>`;
 }
 
 function statusClass(status){
@@ -792,7 +862,7 @@ function render(){
             <div class="card">
               <div class="card-title">${item.title}</div>
               ${renderDesc(item.desc)}
-              ${item.note ? `<div class="plain-note">${item.note}</div>` : ''}
+              ${renderNoteChecklist(item, true)}
               ${item.deadline ? `<div class="plain-deadline">Data de entrega: ${formatDate(item.deadline)}</div>` : ''}
               <div class="card-footer">
                 <span class="badge ${statusClass(item.status)}">${item.status}</span>
@@ -802,7 +872,7 @@ function render(){
             <div class="card">
               <div class="card-title">${item.title}</div>
               ${renderDesc(item.desc)}
-              <textarea class="editable-note" placeholder="Observação adicional..." data-id="${item.id}" data-field="note">${item.note || ""}</textarea>
+              ${renderNoteChecklist(item, false)}
               <div class="meta-row">
                 <span>Data de entrega:</span>
                 <input type="date" class="deadline-input" value="${item.deadline || ""}" data-id="${item.id}" data-field="deadline">
@@ -834,12 +904,45 @@ function render(){
     });
   });
 
-  document.querySelectorAll('.editable-note').forEach(ta=>{
-    ta.addEventListener('change', e=>{
+  document.querySelectorAll('.note-check').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      const id = parseInt(e.target.dataset.id);
+      const idx = parseInt(e.target.dataset.idx);
+      const item = data.find(d=>d.id===id);
+      if(item && Array.isArray(item.note) && item.note[idx]){
+        item.note[idx].done = e.target.checked;
+        saveData(data);
+        render();
+      }
+    });
+  });
+
+  document.querySelectorAll('.note-input').forEach(inp=>{
+    inp.addEventListener('keydown', e=>{
+      if(e.key !== 'Enter') return;
+      e.preventDefault();
       const id = parseInt(e.target.dataset.id);
       const item = data.find(d=>d.id===id);
-      item.note = e.target.value;
+      if(!item) return;
+      const text = e.target.value.trim();
+      if(!text) return;
+      if(!Array.isArray(item.note)) item.note = [];
+      item.note.push({text, done:false});
       saveData(data);
+      render();
+    });
+  });
+
+  document.querySelectorAll('.note-delete').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = parseInt(e.target.dataset.id);
+      const idx = parseInt(e.target.dataset.idx);
+      const item = data.find(d=>d.id===id);
+      if(item && Array.isArray(item.note)){
+        item.note.splice(idx, 1);
+        saveData(data);
+        render();
+      }
     });
   });
 
@@ -865,7 +968,7 @@ document.getElementById('btnEditMode').addEventListener('click', ()=>setMode(fal
 document.getElementById('resetData').addEventListener('click', ()=>{
   if(!confirm("Isso vai apagar as edições salvas neste navegador e voltar para a lista padrão. Continuar?")) return;
   try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
-  data = defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || ""}));
+  data = defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || "", note: normalizeNote(d.note)}));
   saveData(data);
   activeCity = "";
   activeStatus = "";
