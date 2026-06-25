@@ -450,19 +450,10 @@
   .logo-block{
     margin-bottom:20px;
   }
-  .logo-wordmark{
-    font-size:30px;
-    font-weight:800;
-    letter-spacing:1px;
-    color:#fff;
-    line-height:1;
-  }
-  .logo-sub{
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:3px;
-    color:var(--orange);
-    margin-top:4px;
+  .logo-img{
+    max-width:180px;
+    height:auto;
+    display:block;
   }
 </style>
 </head>
@@ -471,8 +462,7 @@
 <aside class="sidebar">
   <div class="sidebar-card">
     <div class="logo-block">
-      <div class="logo-wordmark">INC</div>
-      <div class="logo-sub">EMPREENDIMENTOS</div>
+      <img src="logo-inc.png" alt="INC Empreendimentos" class="logo-img">
     </div>
     <div class="sidebar-title">Demandas Edinho</div>
 
@@ -553,6 +543,27 @@ const defaultData = [
   {group:"Institucional", title:"Orçar tênis", desc:"Ainda não orçamos.", status:"Pendente", note:"Vamos orçar"},
   {group:"Institucional", title:"Capivara", desc:"Mandamos fazer o mascote em tamanho humano. Vamos apresentar para a empresa em formato de vídeo e usar nos materiais institucionais.", status:"Em andamento", note:""},
   {group:"Institucional", title:"Bebedouro Life 440", desc:"Não encontramos o mesmo fornecedor, mas achamos um modelo parecido (água natural e gelada, e água para pet) por R$ 36.900,00 + R$ 1.800,00. Estamos orçando um ACM para fazer a cobertura.", status:"Em andamento", note:"Apresentação de produto e orçamento"},
+  {group:"Institucional", title:"Relações Públicas", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Social Mídia", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Treinamento de Vendas (Inter Academy)", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Eventos de Lançamentos e Vendas", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Potencial Clientes", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Venda de Recorrência", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Pré-lançamento", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Relacionamentos com Mídias", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Colabs", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Jornada do Cliente (testar os canais de venda)", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Tempo de Resposta do Lead", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Play Book de Atendimento", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Plano de Postagem para Corretores (Diário)", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Foco: Atingir 400 Vendas/Mês", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Programa Diário de Rádio", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Loja Itinerante (programa geral)", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Paulinho Palhaço", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Inter News", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Ações Sociais", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Ecommerce de Vendas de Uniforme", desc:"", status:"Pendente", note:""},
+  {group:"Institucional", title:"Escola de Corretores", desc:"", status:"Pendente", note:""},
 ];
 
 function normalizeGroup(g){
@@ -727,7 +738,7 @@ function render(){
           ${items.map(item=> readOnly ? `
             <div class="card">
               <div class="card-title">${item.title}</div>
-              <div class="card-desc">${item.desc}</div>
+              ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
               ${item.note ? `<div class="plain-note">${item.note}</div>` : ''}
               ${item.deadline ? `<div class="plain-deadline">Data de entrega: ${formatDate(item.deadline)}</div>` : ''}
               <div class="card-footer">
@@ -737,7 +748,7 @@ function render(){
           ` : `
             <div class="card">
               <div class="card-title">${item.title}</div>
-              <div class="card-desc">${item.desc}</div>
+              ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
               <textarea class="editable-note" placeholder="Observação adicional..." data-id="${item.id}" data-field="note">${item.note || ""}</textarea>
               <div class="meta-row">
                 <span>Data de entrega:</span>
