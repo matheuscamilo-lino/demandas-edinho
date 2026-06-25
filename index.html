@@ -570,8 +570,7 @@
         <button class="mode-btn" id="btnReadMode">Visão simples</button>
         <button class="mode-btn" id="btnEditMode">Visão de edição</button>
       </div>
-      <button class="export-btn" id="addBtn" style="background:#111;">+ Adicionar demanda</button>
-      <button class="export-btn" id="exportBtn">Exportar JSON</button>
+      <button class="export-btn" id="addBtn">+ Adicionar demanda</button>
     </div>
   </div>
 
@@ -706,7 +705,6 @@ function setMode(isReadOnly){
 
   if(forcedReadOnly){
     document.getElementById('modeToggle').style.display = 'none';
-    document.getElementById('exportBtn').style.display = 'none';
     document.getElementById('resetData').style.display = 'none';
     document.getElementById('viewerNotice').style.display = 'block';
   }
@@ -892,14 +890,6 @@ document.getElementById('clearFilters').addEventListener('click', ()=>{
   activeStatus = "";
   document.getElementById('search').value = "";
   render();
-});
-document.getElementById('exportBtn').addEventListener('click', ()=>{
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'demandas-edinho-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
 });
 document.getElementById('btnReadMode').addEventListener('click', ()=>setMode(true));
 document.getElementById('btnEditMode').addEventListener('click', ()=>setMode(false));
