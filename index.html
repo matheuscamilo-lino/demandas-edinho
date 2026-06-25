@@ -921,7 +921,6 @@ function render(){
                   <option value="Aguardando" ${item.status==="Aguardando"?"selected":""}>🟡 Aguardando</option>
                   <option value="Pendente" ${item.status==="Pendente"?"selected":""}>⚪ Pendente</option>
                 </select>
-                <span class="badge ${statusClass(item.status)}">${item.status}</span>
               </div>
             </div>
           `).join('')}
