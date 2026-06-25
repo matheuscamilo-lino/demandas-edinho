@@ -269,6 +269,30 @@
     white-space:pre-wrap;
     line-height:1.4;
   }
+  .desc-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .desc-list li{
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.4;
+    padding-left:16px;
+    position:relative;
+  }
+  .desc-list li::before{
+    content:"✓";
+    position:absolute;
+    left:0;
+    top:0;
+    color:var(--orange);
+    font-size:10px;
+    font-weight:700;
+  }
   .card-footer{
     display:flex;
     justify-content:space-between;
@@ -682,11 +706,11 @@ const CITY_GROUPS = ["Institucional","Juiz de Fora","Uberaba","Uberlândia","Sã
 const defaultData = [
   {group:"Uberaba", title:"Feirão Praça Igreja Abadia", desc:"O próximo evento ainda será na nossa loja do shopping, de 4 a 13 de setembro.", status:"Concluído", note:"Faremos no 4º trimestre de 2026 ou no 1º trimestre de 2027"},
   {group:"Uberaba", title:"Nova Loja Abadia", desc:"Em fase final de locação.", status:"Concluído", note:"Loja apta no 3º trimestre"},
-  {group:"Uberaba", title:"Cidade muito forte no agro, falamos com esse público?", desc:"Sim. Usamos as principais rádios e os locutores com credibilidade e vínculo com o público. A campanha focada no agro é o Arraiá da Casa Própria, com estilo mais country.", status:"Concluído", note:"Em andamento constante"},
+  {group:"Uberaba", title:"Cidade muito forte no agro, falamos com esse público?", desc:["Sim. Usamos as principais rádios e os locutores com credibilidade e vínculo com o público.","A campanha focada no agro é o Arraiá da Casa Própria, com estilo mais country."], status:"Concluído", note:"Em andamento constante"},
 
   {group:"Uberlândia", title:"Reforma da fachada", desc:"Novo ACM instalado.", status:"Concluído", note:""},
-  {group:"Uberlândia", title:"Feirão da Prefeitura", desc:"Realizado com a Megacom. Participamos nos dias 21 a 24 de maio e foi muito bom.", status:"Concluído", note:""},
-  {group:"Uberlândia", title:"Descobrir lugar Feirão", desc:"Center Shopping. Já tivemos loja nesse shopping, que tem excelente mix de lojas e ticket médio menor que o Independência Shopping.", status:"Concluído", note:"Próximo Feirão de 14 a 16 de agosto"},
+  {group:"Uberlândia", title:"Feirão da Prefeitura", desc:["Realizado com a Megacom.","Participamos nos dias 21 a 24 de maio e foi muito bom."], status:"Concluído", note:""},
+  {group:"Uberlândia", title:"Descobrir lugar Feirão", desc:["Center Shopping.","Já tivemos loja nesse shopping.","Tem excelente mix de lojas e ticket médio menor que o Independência Shopping."], status:"Concluído", note:"Próximo Feirão de 14 a 16 de agosto"},
   {group:"Uberlândia", title:"Como trazer imobiliárias pro jogo", desc:"Ainda não estão no jogo porque não temos produto apto para venda.", status:"Aguardando", note:"Aguardando o RI disponibilizar material para as imobiliárias (adesivo, etc.)"},
   {group:"Uberlândia", title:"Mídia forte", desc:"Outdoor, rádio, TV e internet — não fazemos forte ainda porque não temos produto para vender.", status:"Aguardando", note:"Aguardando lançamento para veicular com força total"},
   {group:"Uberlândia", title:"Loja itinerante", desc:"Todos os orçamentos já foram apresentados.", status:"Aguardando", note:"Aguardando diretriz"},
@@ -697,11 +721,11 @@ const defaultData = [
   {group:"Institucional", title:"Balcão CEF no feirão", desc:"Faríamos para Juiz de Fora, mas foi definido que será feito no próximo feirão.", status:"Concluído", note:"Aguardando próximo Feirão"},
   {group:"Institucional", title:"Book Institucional", desc:"Usar selo GPTW.", status:"Concluído", note:""},
   {group:"Institucional", title:"Boné", desc:"Orçamento realizado.", status:"Concluído", note:""},
-  {group:"Institucional", title:"Botão simulação no post", desc:"No feed, o botão de simulação não funciona — a pessoa não consegue ser direcionada para lugar nenhum. Optamos por usar o CTA na última imagem do carrossel.", status:"Concluído", note:""},
+  {group:"Institucional", title:"Botão simulação no post", desc:["No feed, o botão de simulação não funciona — a pessoa não consegue ser direcionada para lugar nenhum.","Optamos por usar o CTA na última imagem do carrossel."], status:"Concluído", note:""},
   {group:"Institucional", title:"Vídeo Institucional", desc:"Já alinhamos as alterações (palavra \"incríveis\", selo GPTW, 18 anos).", status:"Em andamento", note:"", deadline:"2026-06-26"},
   {group:"Institucional", title:"Orçar tênis", desc:"Ainda não orçamos.", status:"Pendente", note:"Vamos orçar"},
-  {group:"Institucional", title:"Capivara", desc:"Mandamos fazer o mascote em tamanho humano. Vamos apresentar para a empresa em formato de vídeo e usar nos materiais institucionais.", status:"Em andamento", note:""},
-  {group:"Institucional", title:"Bebedouro Life 440", desc:"Não encontramos o mesmo fornecedor, mas achamos um modelo parecido (água natural e gelada, e água para pet) por R$ 36.900,00 + R$ 1.800,00. Estamos orçando um ACM para fazer a cobertura.", status:"Em andamento", note:"Apresentação de produto e orçamento"},
+  {group:"Institucional", title:"Capivara", desc:["Mandamos fazer o mascote em tamanho humano.","Vamos apresentar para a empresa em formato de vídeo.","Vamos usar nos materiais institucionais."], status:"Em andamento", note:""},
+  {group:"Institucional", title:"Bebedouro Life 440", desc:["Não encontramos o mesmo fornecedor, mas achamos um modelo parecido (água natural e gelada, e água para pet) por R$ 36.900,00 + R$ 1.800,00.","Estamos orçando um ACM para fazer a cobertura."], status:"Em andamento", note:"Apresentação de produto e orçamento"},
   {group:"Institucional", title:"Relações Públicas", desc:"", status:"Pendente", note:""},
   {group:"Institucional", title:"Social Mídia", desc:"", status:"Pendente", note:""},
   {group:"Institucional", title:"Treinamento de Vendas (Inter Academy)", desc:"", status:"Pendente", note:""},
@@ -832,6 +856,17 @@ function formatDate(iso){
   return `${d}/${m}/${y}`;
 }
 
+function renderDesc(desc){
+  if(!desc) return '';
+  if(Array.isArray(desc)){
+    const items = desc.filter(Boolean);
+    if(items.length === 0) return '';
+    if(items.length === 1) return `<div class="card-desc">${items[0]}</div>`;
+    return `<ul class="desc-list">${items.map(d=>`<li>${d}</li>`).join('')}</ul>`;
+  }
+  return `<div class="card-desc">${desc}</div>`;
+}
+
 function statusClass(status){
   if(status === "Concluído") return "concluido";
   if(status === "Em andamento") return "andamento";
@@ -949,7 +984,7 @@ function render(){
                 <span class="badge ${statusClass(item.status)}">${item.status}</span>
               </summary>
               <div class="check-details">
-                ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
+                ${renderDesc(item.desc)}
                 ${item.note ? `<div class="plain-note">${item.note}</div>` : ''}
                 ${item.deadline ? `<div class="plain-deadline">Data de entrega: ${formatDate(item.deadline)}</div>` : ''}
               </div>
@@ -963,7 +998,7 @@ function render(){
                 <button class="delete-btn" data-id="${item.id}" title="Excluir demanda" onclick="event.stopPropagation()">🗑</button>
               </summary>
               <div class="check-details">
-                ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
+                ${renderDesc(item.desc)}
                 <textarea class="editable-note" placeholder="Observação adicional..." data-id="${item.id}" data-field="note">${item.note || ""}</textarea>
                 <div class="meta-row">
                   <span>Data de entrega:</span>
