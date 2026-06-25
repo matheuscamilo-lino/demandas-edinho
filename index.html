@@ -296,6 +296,35 @@
     font-size:10.5px;
     max-width:100%;
   }
+  .status-checklist{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .check-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:10.5px;
+    color:var(--muted);
+    cursor:pointer;
+    padding:3px 5px;
+    border-radius:6px;
+    transition:background .12s;
+  }
+  .check-item:hover{background:var(--panel-soft);}
+  .check-item.checked{
+    color:var(--text);
+    font-weight:700;
+    background:var(--panel-soft);
+  }
+  .check-item input[type="radio"]{
+    accent-color:var(--orange);
+    width:13px;
+    height:13px;
+    cursor:pointer;
+    margin:0;
+  }
   .meta-row{
     display:flex;
     justify-content:space-between;
@@ -915,12 +944,14 @@ function render(){
                 <input type="date" class="deadline-input" value="${item.deadline || ""}" data-id="${item.id}" data-field="deadline">
               </div>
               <div class="card-footer">
-                <select class="status-select" data-id="${item.id}">
-                  <option value="Concluído" ${item.status==="Concluído"?"selected":""}>✅ Concluído</option>
-                  <option value="Em andamento" ${item.status==="Em andamento"?"selected":""}>🔵 Em andamento</option>
-                  <option value="Aguardando" ${item.status==="Aguardando"?"selected":""}>🟡 Aguardando</option>
-                  <option value="Pendente" ${item.status==="Pendente"?"selected":""}>⚪ Pendente</option>
-                </select>
+                <div class="status-checklist">
+                  ${["Concluído","Em andamento","Aguardando","Pendente"].map(s=>`
+                    <label class="check-item ${item.status===s?'checked':''}">
+                      <input type="radio" class="status-radio" name="status-${item.id}" data-id="${item.id}" value="${s}" ${item.status===s?"checked":""}>
+                      <span class="dot ${statusClass(s)}"></span>${s}
+                    </label>
+                  `).join('')}
+                </div>
               </div>
             </div>
           `).join('')}
@@ -942,7 +973,7 @@ contentEl.addEventListener('change', e=>{
   const item = data.find(d=>d.id===id);
   if(!item) return;
 
-  if(e.target.classList.contains('status-select')){
+  if(e.target.classList.contains('status-select') || e.target.classList.contains('status-radio')){
     item.status = e.target.value;
     saveData(data);
     render();

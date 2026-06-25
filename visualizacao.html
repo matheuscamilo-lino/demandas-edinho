@@ -773,12 +773,14 @@ function render(){
                 <input type="date" class="deadline-input" value="${item.deadline || ""}" data-id="${item.id}" data-field="deadline">
               </div>
               <div class="card-footer">
-                <select class="status-select" data-id="${item.id}">
-                  <option value="Concluído" ${item.status==="Concluído"?"selected":""}>✅ Concluído</option>
-                  <option value="Em andamento" ${item.status==="Em andamento"?"selected":""}>🔵 Em andamento</option>
-                  <option value="Aguardando" ${item.status==="Aguardando"?"selected":""}>🟡 Aguardando</option>
-                  <option value="Pendente" ${item.status==="Pendente"?"selected":""}>⚪ Pendente</option>
-                </select>
+                <div class="status-checklist">
+                  ${["Concluído","Em andamento","Aguardando","Pendente"].map(s=>`
+                    <label class="check-item ${item.status===s?'checked':''}">
+                      <input type="radio" class="status-radio" name="status-${item.id}" data-id="${item.id}" value="${s}" ${item.status===s?"checked":""}>
+                      <span class="dot ${statusClass(s)}"></span>${s}
+                    </label>
+                  `).join('')}
+                </div>
               </div>
             </div>
           `).join('')}
@@ -789,7 +791,7 @@ function render(){
 
   if(readOnly) return;
 
-  document.querySelectorAll('.status-select').forEach(sel=>{
+  document.querySelectorAll('.status-select, .status-radio').forEach(sel=>{
     sel.addEventListener('change', e=>{
       const id = parseInt(e.target.dataset.id);
       const item = data.find(d=>d.id===id);
