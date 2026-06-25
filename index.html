@@ -240,6 +240,28 @@
     font-weight:700;
     line-height:1.3;
   }
+  .card-title-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:6px;
+  }
+  .card-title-row .card-title{ flex:1; }
+  .delete-btn{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    font-size:13px;
+    line-height:1;
+    padding:2px 4px;
+    border-radius:6px;
+    opacity:0.55;
+    flex-shrink:0;
+  }
+  .delete-btn:hover{
+    opacity:1;
+    background:var(--orange-soft);
+  }
   .card-desc{
     font-size:11px;
     color:var(--muted);
@@ -830,7 +852,10 @@ function render(){
             </div>
           ` : `
             <div class="card">
-              <div class="card-title">${item.title}</div>
+              <div class="card-title-row">
+                <div class="card-title">${item.title}</div>
+                <button class="delete-btn" data-id="${item.id}" title="Excluir demanda">🗑</button>
+              </div>
               <div class="card-desc">${item.desc}</div>
               <textarea class="editable-note" placeholder="Observação adicional..." data-id="${item.id}" data-field="note">${item.note || ""}</textarea>
               <div class="meta-row">
@@ -880,6 +905,18 @@ function render(){
       const item = data.find(d=>d.id===id);
       item.deadline = e.target.value;
       saveData(data);
+    });
+  });
+
+  document.querySelectorAll('.delete-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = parseInt(e.target.dataset.id);
+      const item = data.find(d=>d.id===id);
+      if(!item) return;
+      if(!confirm(`Excluir a demanda "${item.title}"? Essa ação não pode ser desfeita.`)) return;
+      data = data.filter(d=>d.id!==id);
+      saveData(data);
+      render();
     });
   });
 }
