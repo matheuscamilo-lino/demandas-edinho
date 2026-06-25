@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demandas Edinho — Status</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --panel:#ffffff;
+    --panel-soft:#f7f7f8;
+    --border:#e7e7e9;
+    --text:#111111;
+    --muted:#7a7a80;
+    --orange:#FF6000;
+    --orange-soft:#FFE9DB;
+    --green:#1a8a4a;
+    --green-soft:#E6F6EC;
+    --blue:#1a5fd8;
+    --blue-soft:#E8EFFE;
+    --yellow:#a4720a;
+    --yellow-soft:#FFF3DC;
+    --gray-soft:#EFEFF0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:280px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:24px 18px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .sidebar-card{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+  }
+  .sidebar-title{
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:16px;
+  }
+  .sidebar-section{
+    margin-bottom:18px;
+  }
+  .sidebar-label{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .search-box{
+    width:100%;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:13px;
+    color:var(--text);
+  }
+  .cat-list{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .cat-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:9px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--text);
+    transition:background .12s;
+  }
+  .cat-item:hover{background:var(--gray-soft);}
+  .cat-item.active{
+    background:var(--orange);
+    color:#fff;
+  }
+  .cat-count{
+    font-size:11px;
+    font-weight:700;
+    background:var(--gray-soft);
+    color:var(--muted);
+    padding:2px 8px;
+    border-radius:20px;
+    min-width:20px;
+    text-align:center;
+  }
+  .cat-item.active .cat-count{
+    background:rgba(255,255,255,0.25);
+    color:#fff;
+  }
+  .status-filter-list{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .status-chip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:13px;
+    color:var(--text);
+  }
+  .status-chip:hover{background:var(--gray-soft);}
+  .status-chip.active{
+    background:var(--orange-soft);
+    color:var(--orange);
+    font-weight:700;
+  }
+  .dot{
+    width:8px; height:8px; border-radius:50%; flex-shrink:0;
+  }
+  .dot.concluido{background:var(--green);}
+  .dot.andamento{background:var(--blue);}
+  .dot.aguardando{background:var(--yellow);}
+  .dot.pendente{background:#9a9a9a;}
+  .clear-btn{
+    width:100%;
+    background:#fff;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:8px;
+  }
+  .clear-btn:hover{border-color:var(--orange); color:var(--orange);}
+
+  /* ---------- MAIN ---------- */
+  .main{
+    flex:1;
+    padding:20px 22px;
+    min-width:0;
+  }
+  h1{
+    font-size:18px;
+    margin:0 0 4px;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:20px;
+  }
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .toolbar .crumb{
+    font-size:13px;
+    color:var(--muted);
+  }
+  .toolbar .crumb b{color:var(--orange);}
+  .export-btn{
+    background:var(--orange);
+    border:none;
+    color:#fff;
+    padding:9px 16px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .stats{
+    display:flex;
+    gap:10px;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:7px 12px;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .stat b{color:var(--text); font-size:15px; display:block;}
+  .group{
+    margin-bottom:30px;
+  }
+  .group-title{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    color:var(--orange);
+    margin-bottom:12px;
+    text-transform:uppercase;
+    border-bottom:2px solid var(--orange-soft);
+    padding-bottom:8px;
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:10px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .card:hover{border-color:var(--orange); box-shadow:0 4px 16px rgba(0,0,0,0.06);}
+  .card-title{
+    font-size:12.5px;
+    font-weight:700;
+    line-height:1.3;
+  }
+  .card-desc{
+    font-size:11px;
+    color:var(--muted);
+    white-space:pre-wrap;
+    line-height:1.4;
+  }
+  .card-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-top:auto;
+  }
+  .badge{
+    font-size:10px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .badge.concluido{background:var(--green-soft); color:var(--green);}
+  .badge.andamento{background:var(--blue-soft); color:var(--blue);}
+  .badge.aguardando{background:var(--yellow-soft); color:var(--yellow);}
+  .badge.pendente{background:var(--gray-soft); color:#666;}
+  select.status-select{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:4px 6px;
+    border-radius:7px;
+    font-size:10.5px;
+    max-width:100%;
+  }
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:10px;
+    color:var(--muted);
+  }
+  .editable-note{
+    width:100%;
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:5px 7px;
+    border-radius:7px;
+    font-size:10.5px;
+    resize:vertical;
+    min-height:26px;
+    font-family:inherit;
+  }
+  .deadline-input{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:3px 5px;
+    border-radius:7px;
+    font-size:10px;
+    max-width:100px;
+  }
+  .empty-state{
+    color:var(--muted);
+    font-size:13px;
+    padding:30px 0;
+    text-align:center;
+  }
+  footer{
+    margin-top:30px;
+    color:var(--muted);
+    font-size:11px;
+    text-align:center;
+  }
+
+  /* ---------- OVERVIEW (resumo geral) ---------- */
+  .overview{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:18px;
+  }
+  .overview-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .overview-sentence{
+    font-size:14.5px;
+  }
+  .overview-sentence b{color:var(--orange);}
+  .overview-pct{
+    font-size:26px;
+    font-weight:800;
+    color:var(--orange);
+  }
+  .progress-track{
+    width:100%;
+    height:10px;
+    border-radius:20px;
+    background:var(--gray-soft);
+    overflow:hidden;
+    display:flex;
+  }
+  .progress-seg{height:100%;}
+  .progress-seg.concluido{background:var(--green);}
+  .progress-seg.andamento{background:var(--blue);}
+  .progress-seg.aguardando{background:var(--yellow);}
+  .progress-seg.pendente{background:#c7c7ca;}
+  .progress-legend{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-top:10px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .progress-legend span{display:flex; align-items:center; gap:6px;}
+
+  /* ---------- MODE TOGGLE ---------- */
+  .mode-toggle{
+    display:flex;
+    background:var(--gray-soft);
+    border-radius:10px;
+    padding:3px;
+    gap:2px;
+  }
+  .mode-btn{
+    border:none;
+    background:transparent;
+    padding:7px 14px;
+    border-radius:8px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+  }
+  .mode-btn.active{
+    background:#fff;
+    color:var(--orange);
+    box-shadow:0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* ---------- READ-ONLY CARD STYLE ---------- */
+  body.readonly .editable-note,
+  body.readonly .deadline-input,
+  body.readonly .status-select{
+    display:none;
+  }
+  body.readonly .card-footer{
+    justify-content:flex-end;
+  }
+  body.readonly .badge{
+    font-size:12px;
+    padding:6px 14px;
+  }
+  .plain-note{
+    font-size:12.5px;
+    color:var(--text);
+    background:var(--panel-soft);
+    border-radius:8px;
+    padding:8px 10px;
+    line-height:1.4;
+  }
+  .plain-deadline{
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  body.readonly .export-btn{
+    display:none;
+  }
+
+  /* ---------- MOBILE ---------- */
+  @media (max-width: 760px){
+    body{ flex-direction:column; }
+    .sidebar{
+      width:100%;
+      height:auto;
+      position:relative;
+      border-right:none;
+      border-bottom:1px solid var(--border);
+      padding:14px 12px;
+    }
+    .sidebar-card{ padding:14px; }
+    .main{ padding:14px; }
+    h1{ font-size:16px; }
+    .subtitle{ font-size:12px; }
+    .toolbar{ flex-direction:column; align-items:stretch; }
+    .toolbar > div{ justify-content:space-between; }
+    .mode-toggle{ flex:1; }
+    .mode-btn{ flex:1; }
+    .overview-top{ flex-direction:column; align-items:flex-start; }
+    .overview-pct{ font-size:20px; }
+    .stats{ gap:6px; }
+    .stat{ flex:1 1 calc(33% - 6px); padding:6px 8px; }
+    .cards{ grid-template-columns:1fr 1fr; gap:8px; }
+  }
+  @media (max-width: 480px){
+    .cards{ grid-template-columns:1fr; }
+    .stat{ flex:1 1 calc(50% - 6px); }
+  }
+
+  /* ---------- MODAL (nova demanda) ---------- */
+  .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    background:#fff;
+    border-radius:16px;
+    padding:24px;
+    width:100%;
+    max-width:420px;
+    max-height:90vh;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .modal-title{
+    font-size:17px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .modal-label{
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--muted);
+    margin-top:10px;
+    margin-bottom:4px;
+  }
+  .modal-input{
+    width:100%;
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 11px;
+    border-radius:9px;
+    font-size:13px;
+    font-family:inherit;
+  }
+  .modal-textarea{
+    resize:vertical;
+    min-height:60px;
+  }
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+  }
+  .modal-actions .clear-btn{ margin-top:0; }
+  .modal-actions button{ flex:1; }
+
+  /* ---------- LOGO ---------- */
+  .logo-block{
+    margin-bottom:20px;
+  }
+  .logo-wordmark{
+    font-size:30px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:#000;
+    line-height:1;
+  }
+  .logo-sub{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:3px;
+    color:var(--orange);
+    margin-top:4px;
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-card">
+    <div class="logo-block">
+      <div class="logo-wordmark">INC</div>
+      <div class="logo-sub">EMPREENDIMENTOS</div>
+    </div>
+    <div class="sidebar-title">Demandas Edinho</div>
+
+    <div class="sidebar-section">
+      <input type="text" id="search" class="search-box" placeholder="Buscar demanda...">
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Cidade / Categoria</div>
+      <div class="cat-list" id="catList"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Status</div>
+      <div class="status-filter-list" id="statusList">
+        <div class="status-chip" data-status="">Todos</div>
+        <div class="status-chip" data-status="Concluído"><span class="dot concluido"></span>Concluído</div>
+        <div class="status-chip" data-status="Em andamento"><span class="dot andamento"></span>Em andamento</div>
+        <div class="status-chip" data-status="Aguardando"><span class="dot aguardando"></span>Aguardando</div>
+        <div class="status-chip" data-status="Pendente"><span class="dot pendente"></span>Pendente</div>
+      </div>
+    </div>
+
+    <button class="clear-btn" id="clearFilters">Limpar filtros</button>
+    <button class="clear-btn" id="resetData" style="margin-top:6px;">Restaurar dados padrão</button>
+    <div id="viewerNotice" style="display:none; margin-top:10px; font-size:11px; color:var(--muted); text-align:center;">Modo visitante — somente leitura</div>
+  </div>
+</aside>
+
+<main class="main">
+  <h1>Painel de Status</h1>
+  <div class="subtitle" id="subtitleText">Acompanhe aqui o andamento de cada demanda por cidade.</div>
+
+  <div class="toolbar">
+    <div class="crumb" id="crumb">Mostrando <b>todas</b> as demandas</div>
+    <div id="toolbarActions" style="display:flex; gap:10px; align-items:center;">
+      <div class="mode-toggle" id="modeToggle">
+        <button class="mode-btn" id="btnReadMode">Visão simples</button>
+        <button class="mode-btn" id="btnEditMode">Visão de edição</button>
+      </div>
+      <button class="export-btn" id="addBtn" style="background:#111;">+ Adicionar demanda</button>
+      <button class="export-btn" id="exportBtn">Exportar JSON</button>
+    </div>
+  </div>
+
+  <div class="overview" id="overview"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div id="content"></div>
+
+  <footer>Painel local — dados salvos em localStorage neste navegador/computador.</footer>
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title">Nova demanda</div>
+
+    <label class="modal-label">Cidade / Categoria</label>
+    <select id="formGroup" class="modal-input"></select>
+
+    <label class="modal-label">Título</label>
+    <input type="text" id="formTitle" class="modal-input" placeholder="Ex: Feirão da Prefeitura">
+
+    <label class="modal-label">Descrição</label>
+    <textarea id="formDesc" class="modal-input modal-textarea" placeholder="Detalhes da demanda..."></textarea>
+
+    <label class="modal-label">Status</label>
+    <select id="formStatus" class="modal-input">
+      <option value="Concluído">✅ Concluído</option>
+      <option value="Em andamento" selected>🔵 Em andamento</option>
+      <option value="Aguardando">🟡 Aguardando</option>
+      <option value="Pendente">⚪ Pendente</option>
+    </select>
+
+    <label class="modal-label">Observação (opcional)</label>
+    <textarea id="formNote" class="modal-input modal-textarea" placeholder="Observação adicional..."></textarea>
+
+    <label class="modal-label">Data de entrega (opcional)</label>
+    <input type="date" id="formDeadline" class="modal-input">
+
+    <div class="modal-actions">
+      <button class="clear-btn" id="modalCancel">Cancelar</button>
+      <button class="export-btn" id="modalSave">Salvar demanda</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "demandasEdinhoData";
+const CITY_GROUPS = ["Juiz de Fora","Uberaba","Uberlândia","São José do Rio Preto","São José dos Campos","São João del-Rei","Institucional"];
+
+const defaultData = [
+  {group:"Uberaba", title:"Feirão Praça Igreja Abadia", desc:"O próximo trimestre ainda faremos na nossa loja do shopping - 4 a 13 de setembro", status:"Concluído", note:"Faremos no 4º tri de 2026 ou 1º tri de 2027"},
+  {group:"Uberaba", title:"Nova Loja Abadia", desc:"Em fase final de locação", status:"Concluído", note:"Loja apta no 3º trimestre"},
+  {group:"Uberaba", title:"Cidade muito forte no agro, falamos com esse público?", desc:"Sim. Usamos as principais rádios e os locutores com credibilidade e vínculo com o público. A campanha focada no agro é o Arraiá da Casa Própria, mais no estilo country.", status:"Concluído", note:"Em andamento constante"},
+
+  {group:"Uberlândia", title:"Reforma da fachada", desc:"Novo ACM", status:"Concluído", note:""},
+  {group:"Uberlândia", title:"Feirão da Prefeitura", desc:"Megacom. Participamos no dia 21 a 24 de maio e foi muito bom.", status:"Concluído", note:""},
+  {group:"Uberlândia", title:"Descobrir lugar Feirão", desc:"Center Shopping. Já tivemos loja no shopping. Shopping com excelente mix de lojas e ticket médio menor que Independência Shopping.", status:"Concluído", note:"Próximo Feirão de 14 a 16 de agosto"},
+  {group:"Uberlândia", title:"Como trazer imobiliárias pro jogo", desc:"Não estão no jogo pq não temos produtos apto pra venda.", status:"Aguardando", note:"Aguardando RI pra disponibilizar material para as imobs, adesivo, etc"},
+  {group:"Uberlândia", title:"Mídia forte", desc:"Outdoor, rádio, TV e internet — não fazemos forte pq não temos produto pra vender ainda.", status:"Aguardando", note:"Aguardando lançamento pra veicular com força total"},
+  {group:"Uberlândia", title:"Loja itinerante", desc:"Todos orçamentos já foram apresentados.", status:"Aguardando", note:"Aguardando diretriz"},
+
+  {group:"São José do Rio Preto", title:"Outdoor Palestra", desc:"Será instalado até dia 3 de julho", status:"Em andamento", note:""},
+
+  {group:"Institucional", title:"Foto Café com CEO", desc:"Suporte instalado Austin", status:"Concluído", note:""},
+  {group:"Institucional", title:"Balcão CEF no feirão", desc:"Faríamos pra Juiz de Fora, mas foi dito que poderia fazer pro próximo.", status:"Concluído", note:"Aguardando próximo Feirão"},
+  {group:"Institucional", title:"Book Institucional", desc:"Usar selo GPTW", status:"Concluído", note:""},
+  {group:"Institucional", title:"Boné", desc:"Orçamento", status:"Concluído", note:""},
+  {group:"Institucional", title:"Botão simulação no post", desc:"No feed o botão não funciona, nesse caso não tem como pq a pessoa não pode ir pra lugar nenhum. Optamos por usar o CTA na última imagem.", status:"Concluído", note:""},
+  {group:"Institucional", title:"Vídeo Institucional", desc:"Já alinhamos as alterações (palavra incríveis, GPTW, 18 anos).", status:"Em andamento", note:"", deadline:"2026-06-26"},
+  {group:"Institucional", title:"Orçar tênis", desc:"Não orçamos.", status:"Pendente", note:"Vamos orçar"},
+  {group:"Institucional", title:"Capivara", desc:"Mandamos fazer o mascote no tamanho humano. Vamos apresentar pra empresa em formato de vídeo. Vamos usar nos materiais institucionais.", status:"Em andamento", note:""},
+  {group:"Institucional", title:"Bebedouro Life 440", desc:"Não achamos o mesmo fornecedor, mas achamos um parecido (água natural e gelada e água pra pet). R$ 36.900,00 + R$ 1.800,00. Estamos orçando um ACM pra fazer a cobertura.", status:"Em andamento", note:"Apresentação de produto e orçamento"},
+];
+
+function normalizeGroup(g){
+  const match = CITY_GROUPS.find(c => c.toLowerCase() === String(g).toLowerCase());
+  return match || g;
+}
+
+function loadData(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      const parsed = JSON.parse(saved);
+      if(Array.isArray(parsed) && parsed.length){
+        const normalized = parsed.map(d => ({...d, group: normalizeGroup(d.group)}));
+        const matchesAny = normalized.some(d => CITY_GROUPS.includes(d.group));
+        if(matchesAny) return normalized;
+        console.warn("Dados salvos não correspondem mais às categorias atuais. Restaurando padrão.");
+      }
+    }
+  }catch(e){
+    console.warn("Não foi possível ler localStorage, usando dados padrão.", e);
+  }
+  return defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || ""}));
+}
+
+function saveData(data){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){
+    console.warn("Não foi possível salvar no localStorage.", e);
+  }
+}
+
+let data = loadData();
+if(!data[0] || data[0].id === undefined){
+  data = data.map((d,i)=>({id:i, ...d}));
+  saveData(data);
+}
+
+let activeCity = "";
+let activeStatus = "";
+
+const urlParams = new URLSearchParams(window.location.search);
+const forcedReadOnly = urlParams.get('leitura') === '1';
+let readOnly = forcedReadOnly || localStorage.getItem('demandasModoLeitura') === '1';
+
+function setMode(isReadOnly){
+  if(forcedReadOnly) isReadOnly = true;
+  readOnly = isReadOnly;
+  document.body.classList.toggle('readonly', readOnly);
+  try{ localStorage.setItem('demandasModoLeitura', readOnly ? '1' : '0'); }catch(e){}
+  document.getElementById('btnReadMode').classList.toggle('active', readOnly);
+  document.getElementById('btnEditMode').classList.toggle('active', !readOnly);
+  document.getElementById('subtitleText').textContent = readOnly
+    ? "Resumo do andamento de cada demanda por cidade — só para consulta."
+    : "Atualize o status de cada item. Tudo é salvo automaticamente no navegador.";
+
+  document.getElementById('addBtn').style.display = readOnly ? 'none' : '';
+
+  if(forcedReadOnly){
+    document.getElementById('modeToggle').style.display = 'none';
+    document.getElementById('exportBtn').style.display = 'none';
+    document.getElementById('resetData').style.display = 'none';
+    document.getElementById('viewerNotice').style.display = 'block';
+  }
+
+  render();
+}
+
+function formatDate(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function statusClass(status){
+  if(status === "Concluído") return "concluido";
+  if(status === "Em andamento") return "andamento";
+  if(status === "Aguardando") return "aguardando";
+  return "pendente";
+}
+
+function renderSidebar(){
+  const catList = document.getElementById('catList');
+  catList.innerHTML = `
+    <div class="cat-item ${activeCity===''?'active':''}" data-city="">
+      <span>Todas</span>
+      <span class="cat-count">${data.length}</span>
+    </div>
+  ` + CITY_GROUPS.map(g=>{
+    const count = data.filter(d=>d.group===g).length;
+    return `
+      <div class="cat-item ${activeCity===g?'active':''}" data-city="${g}">
+        <span>${g}</span>
+        <span class="cat-count">${count}</span>
+      </div>
+    `;
+  }).join('');
+
+  catList.querySelectorAll('.cat-item').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      activeCity = el.dataset.city;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.status-chip').forEach(el=>{
+    el.classList.toggle('active', el.dataset.status === activeStatus);
+    el.onclick = ()=>{
+      activeStatus = el.dataset.status;
+      render();
+    };
+  });
+}
+
+function render(){
+  renderSidebar();
+
+  const search = document.getElementById('search').value.toLowerCase();
+
+  const filtered = data.filter(d=>{
+    if(activeCity && d.group !== activeCity) return false;
+    if(activeStatus && d.status !== activeStatus) return false;
+    if(search && !(d.title.toLowerCase().includes(search) || d.desc.toLowerCase().includes(search))) return false;
+    return true;
+  });
+
+  const crumb = document.getElementById('crumb');
+  crumb.innerHTML = activeCity
+    ? `Mostrando demandas de <b>${activeCity}</b>${activeStatus ? ' · status <b>'+activeStatus+'</b>' : ''}`
+    : `Mostrando <b>todas</b> as demandas${activeStatus ? ' · status <b>'+activeStatus+'</b>' : ''}`;
+
+  const total = data.length;
+  const concluidos = data.filter(d=>d.status==="Concluído").length;
+  const andamento = data.filter(d=>d.status==="Em andamento").length;
+  const aguardando = data.filter(d=>d.status==="Aguardando").length;
+  const pendente = data.filter(d=>d.status==="Pendente").length;
+  const pct = total ? Math.round((concluidos/total)*100) : 0;
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${total}</b>Total</div>
+    <div class="stat"><b>${concluidos}</b>Concluídos</div>
+    <div class="stat"><b>${andamento}</b>Em andamento</div>
+    <div class="stat"><b>${aguardando}</b>Aguardando</div>
+    <div class="stat"><b>${pendente}</b>Pendente</div>
+  `;
+
+  document.getElementById('overview').innerHTML = `
+    <div class="overview-top">
+      <div class="overview-sentence">De <b>${total}</b> demandas no total, <b>${concluidos}</b> já foram concluídas, <b>${andamento}</b> estão em andamento, <b>${aguardando}</b> aguardando decisão e <b>${pendente}</b> pendente${pendente===1?'':'s'}.</div>
+      <div class="overview-pct">${pct}%</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-seg concluido" style="width:${total?concluidos/total*100:0}%"></div>
+      <div class="progress-seg andamento" style="width:${total?andamento/total*100:0}%"></div>
+      <div class="progress-seg aguardando" style="width:${total?aguardando/total*100:0}%"></div>
+      <div class="progress-seg pendente" style="width:${total?pendente/total*100:0}%"></div>
+    </div>
+    <div class="progress-legend">
+      <span><span class="dot concluido"></span>Concluído</span>
+      <span><span class="dot andamento"></span>Em andamento</span>
+      <span><span class="dot aguardando"></span>Aguardando decisão</span>
+      <span><span class="dot pendente"></span>Pendente</span>
+    </div>
+  `;
+
+  const content = document.getElementById('content');
+  const groupOrder = CITY_GROUPS.filter(g=>filtered.some(d=>d.group===g));
+
+  content.innerHTML = groupOrder.map(group=>{
+    const items = filtered.filter(d=>d.group===group);
+    return `
+      <div class="group">
+        <div class="group-title">${group}</div>
+        <div class="cards">
+          ${items.map(item=> readOnly ? `
+            <div class="card">
+              <div class="card-title">${item.title}</div>
+              <div class="card-desc">${item.desc}</div>
+              ${item.note ? `<div class="plain-note">${item.note}</div>` : ''}
+              ${item.deadline ? `<div class="plain-deadline">Data de entrega: ${formatDate(item.deadline)}</div>` : ''}
+              <div class="card-footer">
+                <span class="badge ${statusClass(item.status)}">${item.status}</span>
+              </div>
+            </div>
+          ` : `
+            <div class="card">
+              <div class="card-title">${item.title}</div>
+              <div class="card-desc">${item.desc}</div>
+              <textarea class="editable-note" placeholder="Observação adicional..." data-id="${item.id}" data-field="note">${item.note || ""}</textarea>
+              <div class="meta-row">
+                <span>Data de entrega:</span>
+                <input type="date" class="deadline-input" value="${item.deadline || ""}" data-id="${item.id}" data-field="deadline">
+              </div>
+              <div class="card-footer">
+                <select class="status-select" data-id="${item.id}">
+                  <option value="Concluído" ${item.status==="Concluído"?"selected":""}>✅ Concluído</option>
+                  <option value="Em andamento" ${item.status==="Em andamento"?"selected":""}>🔵 Em andamento</option>
+                  <option value="Aguardando" ${item.status==="Aguardando"?"selected":""}>🟡 Aguardando</option>
+                  <option value="Pendente" ${item.status==="Pendente"?"selected":""}>⚪ Pendente</option>
+                </select>
+                <span class="badge ${statusClass(item.status)}">${item.status}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="empty-state">Nenhuma demanda encontrada para esse filtro.</div>';
+
+  if(readOnly) return;
+
+  document.querySelectorAll('.status-select').forEach(sel=>{
+    sel.addEventListener('change', e=>{
+      const id = parseInt(e.target.dataset.id);
+      const item = data.find(d=>d.id===id);
+      item.status = e.target.value;
+      saveData(data);
+      render();
+    });
+  });
+
+  document.querySelectorAll('.editable-note').forEach(ta=>{
+    ta.addEventListener('change', e=>{
+      const id = parseInt(e.target.dataset.id);
+      const item = data.find(d=>d.id===id);
+      item.note = e.target.value;
+      saveData(data);
+    });
+  });
+
+  document.querySelectorAll('.deadline-input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const id = parseInt(e.target.dataset.id);
+      const item = data.find(d=>d.id===id);
+      item.deadline = e.target.value;
+      saveData(data);
+    });
+  });
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('clearFilters').addEventListener('click', ()=>{
+  activeCity = "";
+  activeStatus = "";
+  document.getElementById('search').value = "";
+  render();
+});
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'demandas-edinho-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+});
+document.getElementById('btnReadMode').addEventListener('click', ()=>setMode(true));
+document.getElementById('btnEditMode').addEventListener('click', ()=>setMode(false));
+document.getElementById('resetData').addEventListener('click', ()=>{
+  if(!confirm("Isso vai apagar as edições salvas neste navegador e voltar para a lista padrão. Continuar?")) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  data = defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || ""}));
+  saveData(data);
+  activeCity = "";
+  activeStatus = "";
+  document.getElementById('search').value = "";
+  render();
+});
+
+const formGroup = document.getElementById('formGroup');
+formGroup.innerHTML = CITY_GROUPS.map(g => `<option value="${g}">${g}</option>`).join('');
+
+function openModal(){
+  document.getElementById('formGroup').value = activeCity || CITY_GROUPS[0];
+  document.getElementById('formTitle').value = "";
+  document.getElementById('formDesc').value = "";
+  document.getElementById('formStatus').value = "Em andamento";
+  document.getElementById('formNote').value = "";
+  document.getElementById('formDeadline').value = "";
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('formTitle').focus();
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+document.getElementById('addBtn').addEventListener('click', openModal);
+document.getElementById('modalCancel').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalOverlay') closeModal();
+});
+
+document.getElementById('modalSave').addEventListener('click', ()=>{
+  const title = document.getElementById('formTitle').value.trim();
+  if(!title){
+    alert("Preencha o título da demanda.");
+    return;
+  }
+  const newItem = {
+    id: Math.max(-1, ...data.map(d=>d.id)) + 1,
+    group: document.getElementById('formGroup').value,
+    title: title,
+    desc: document.getElementById('formDesc').value.trim(),
+    status: document.getElementById('formStatus').value,
+    note: document.getElementById('formNote').value.trim(),
+    deadline: document.getElementById('formDeadline').value
+  };
+  data.push(newItem);
+  saveData(data);
+  closeModal();
+  activeCity = newItem.group;
+  render();
+});
+
+setMode(readOnly);
+</script>
+</body>
+</html>
