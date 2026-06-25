@@ -518,7 +518,7 @@
 
 <script>
 const STORAGE_KEY = "demandasEdinhoData";
-const CITY_GROUPS = ["Juiz de Fora","Uberaba","Uberlândia","São José do Rio Preto","São José dos Campos","São João del-Rei","Institucional"];
+const CITY_GROUPS = ["Institucional","Juiz de Fora","Uberaba","Uberlândia","São José do Rio Preto","São José dos Campos","São João del-Rei"];
 
 const defaultData = [
   {group:"Uberaba", title:"Feirão Praça Igreja Abadia", desc:"O próximo evento ainda será na nossa loja do shopping, de 4 a 13 de setembro.", status:"Concluído", note:"Faremos no 4º trimestre de 2026 ou no 1º trimestre de 2027"},
@@ -571,7 +571,35 @@ function normalizeGroup(g){
   return match || g;
 }
 
-function loadData(){
+// ---------- Sincronização remota (JSONBin.io) — somente leitura ----------
+const JSONBIN_ID = "6a3d16b7da38895dfefcfa73";
+const JSONBIN_KEY = "$2a$10$Bko0cdAVi5AArE9tzeBhRu7K63suNxyrVyTwrrEe50f1GvClJplf.";
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+
+async function fetchRemoteData(){
+  try{
+    const res = await fetch(`${JSONBIN_URL}/latest`, { headers: { 'X-Master-Key': JSONBIN_KEY } });
+    if(!res.ok) throw new Error('Resposta não OK: ' + res.status);
+    const json = await res.json();
+    const record = json.record;
+    if(Array.isArray(record) && record.length){
+      return record.map(d => ({...d, group: normalizeGroup(d.group)}));
+    }
+  }catch(e){
+    console.warn("Não foi possível buscar dados remotos, usando cópia local.", e);
+  }
+  return null;
+}
+
+function cacheLocally(payload){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }catch(e){
+    console.warn("Não foi possível salvar no localStorage.", e);
+  }
+}
+
+function loadLocalFallback(){
   try{
     const saved = localStorage.getItem(STORAGE_KEY);
     if(saved){
@@ -580,7 +608,6 @@ function loadData(){
         const normalized = parsed.map(d => ({...d, group: normalizeGroup(d.group)}));
         const matchesAny = normalized.some(d => CITY_GROUPS.includes(d.group));
         if(matchesAny) return normalized;
-        console.warn("Dados salvos não correspondem mais às categorias atuais. Restaurando padrão.");
       }
     }
   }catch(e){
@@ -589,18 +616,9 @@ function loadData(){
   return defaultData.map((d,i)=>({id:i, ...d, deadline: d.deadline || ""}));
 }
 
-function saveData(data){
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }catch(e){
-    console.warn("Não foi possível salvar no localStorage.", e);
-  }
-}
-
-let data = loadData();
+let data = loadLocalFallback();
 if(!data[0] || data[0].id === undefined){
   data = data.map((d,i)=>({id:i, ...d}));
-  saveData(data);
 }
 
 let activeCity = "";
@@ -821,7 +839,22 @@ document.getElementById('resetData').addEventListener('click', ()=>{
   render();
 });
 
-setMode(readOnly);
+async function refreshFromRemote(){
+  const remote = await fetchRemoteData();
+  if(remote){
+    data = remote;
+    cacheLocally(data);
+    render();
+  }
+}
+
+async function init(){
+  setMode(readOnly);
+  await refreshFromRemote();
+  setInterval(refreshFromRemote, 15000);
+}
+
+init();
 </script>
 </body>
 </html>
